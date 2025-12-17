@@ -1,0 +1,47 @@
+# Mint Council (tier 3) runbook (PowerShell)
+#
+# Files:
+# - script/MintCouncilInteractive.s.sol
+# - script/MintCouncilBatch.s.sol
+# - council_wallets.txt
+#
+# Env vars required by the scripts:
+# - BASE_RPC     : Base mainnet RPC URL
+# - PASS_ADDR    : DendritesSeason0Pass contract address
+# - PK_NFT_OPS   : Private key (DO NOT paste into chat/logs)
+# - MINT_TO      : Recipient (interactive only)
+#
+# Notes:
+# - Council tier is uint8(3).
+# - The scripts use vm.envUint("PK_NFT_OPS").
+# - Do NOT use -vvvv.
+
+# --- Common setup ---
+cd "f:\THUNDERBOLT\STARTS\Devils_Lab\DNDX - DOCS\git repo\dendrites-base-contracts\dendrites-base-contracts"
+
+# Set your RPC + contract address
+$env:BASE_RPC = "https://YOUR_BASE_RPC_URL"
+$env:PASS_ADDR = "0x7236df1660a5972E0C46f7a23B716EaA84b9D629"
+
+# Set your ops signing key (keep it local)
+$env:PK_NFT_OPS = "0xPASTE_PRIVATE_KEY"  # or paste as uint if you prefer
+
+
+# ============================================================
+# Interactive: mint 1 Council pass to a single wallet
+# ============================================================
+$env:MINT_TO = Read-Host "Enter wallet to mint Council pass to"
+
+forge script script/MintCouncilInteractive.s.sol:MintCouncilInteractive `
+  --rpc-url $env:BASE_RPC `
+  --broadcast
+
+
+# ============================================================
+# Batch: mint 1 Council pass to each address in council_wallets.txt
+# ============================================================
+# Put one address per line in council_wallets.txt (blank lines are skipped)
+
+forge script script/MintCouncilBatch.s.sol:MintCouncilBatch `
+  --rpc-url $env:BASE_RPC `
+  --broadcast

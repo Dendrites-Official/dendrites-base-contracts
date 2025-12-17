@@ -1,0 +1,98 @@
+What Copilot Did — Dynamic Metadata Endpoint (Season0_v2)
+Date: 2025-12-16
+Workspace: f:\THUNDERBOLT\STARTS\Devils_Lab\DNDX - DOCS\git repo\dendrites-base-contracts\dendrites-base-contracts
+
+Goal implemented
+- Added a dynamic metadata HTTP endpoint that serves:
+    GET /season0_v2/:tokenId
+  and chooses one of 7 JSON templates based on on-chain token tier.
+- Uses Base mainnet contract:
+    0x7236df1660a5972E0C46f7a23B716EaA84b9D629
+- 404 behavior:
+  - Calls ERC721 ownerOf(tokenId); if it reverts, the endpoint returns HTTP 404.
+- Tier mapping behavior:
+  - Calls tokenTier(tokenId) (uint8)
+  - Maps tier 0..6 -> templates 1..7 (Mission0..Tokenmark)
+- CORS:
+  - Sets Access-Control-Allow-Origin (default "*")
+  - Handles OPTIONS preflight
+
+Caching added (production hardening)
+- Caches successful (200) metadata responses at the Cloudflare edge for 1 hour per tokenId.
+- Caches 404 responses briefly (60 seconds) to reduce repeated RPC misses, without long-lived negative caching.
+
+Files added (new)
+- metadata-worker/package.json
+  - Node project with dev scripts; includes wrangler + prettier + @cloudflare/workers-types
+- metadata-worker/wrangler.toml
+  - Worker config
+  - Vars: CONTRACT_ADDRESS, APPEND_TOKEN_ID_TO_NAME, CORS_ORIGIN
+  - RPC_URL is required as a Wrangler secret
+- metadata-worker/tsconfig.json
+  - TS config enabling JSON imports
+- metadata-worker/src/types.d.ts
+  - Declares JSON modules for TS
+- metadata-worker/src/index.ts
+  - Cloudflare Worker implementation
+  - Route: /^\/season0_v2\/(\d+)$/
+  - eth_call JSON-RPC helper and calldata encoding/decoding
+  - Selectors used:
+      ownerOf(uint256) 0x6352211e
+      tokenTier(uint256) 0x649e705f
+- metadata-worker/src/templates/1.json .. 7.json
+  - Embedded copies of your 7 tier template JSON objects
+- metadata-worker/README.md
+  - How to run locally + deploy + what baseURI to set
+- metadata-worker/.gitignore
+
+Files changed (edited)
+- docs/season0_mainnet_result.txt
+  - Replaced the old “metadata not found” section with:
+    - confirmation that templates exist locally (metadata/season0_v2/1..7)
+    - the required tier->template mapping
+    - deployment steps for the Cloudflare Worker
+    - EXACT baseURI string format to set on-chain
+
+- metadata-worker/src/index.ts
+  - Added Cloudflare Cache API usage (caches.default) + `ExecutionContext.waitUntil(...)` to cache responses.
+  - 200 responses: Cache-Control public, max-age=3600
+  - 404 responses: Cache-Control public, max-age=60
+
+- metadata-worker/README.md
+  - Updated commands to use `npm.cmd` / `npx.cmd` for PowerShell StrictMode compatibility.
+  - Added caching note and a safe `cast send setBaseURI(string)` example using an env var key.
+
+Commands I ran (PowerShell)
+- Attempted:
+    cd "...\metadata-worker"; npm install
+  This failed due to PowerShell StrictMode breaking npm.ps1.
+
+- Fixed by using npm.cmd (bypasses npm.ps1):
+    cd "...\metadata-worker"; & npm.cmd install
+
+- Bundling sanity check (no deploy, no secrets required):
+    cd "...\metadata-worker"; & npx.cmd wrangler deploy --dry-run
+  Result: bundle succeeded (exit code 0).
+
+Exact baseURI string to set on-chain
+- Because the contract uses OpenZeppelin default tokenURI:
+    tokenURI(tokenId) = baseURI + tokenId
+- Set baseURI (must end with a slash) to:
+    https://<your-worker-domain>/season0_v2/
+  Example:
+    https://dendrites-season0-metadata.<your-account>.workers.dev/season0_v2/
+
+How to actually deploy (PowerShell)
+- From repo root:
+    cd .\metadata-worker
+    & npm.cmd install
+    & npx.cmd wrangler login
+    & npx.cmd wrangler secret put RPC_URL
+    & npx.cmd wrangler deploy
+
+Notes
+- I did NOT broadcast any on-chain transactions as part of building this endpoint.
+- I did NOT request or print any private keys.
+
+Runbook
+- Added `docs/deploy_worker_and_set_baseuri.ps1.txt` with exact copy/paste PowerShell commands to deploy the worker, set $NEW_BASEURI, call `setBaseURI(string)` via `cast send`, and verify `tokenURI(1)` + `tokenURI(7)`.

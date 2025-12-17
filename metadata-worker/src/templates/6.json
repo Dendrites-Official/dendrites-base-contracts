@@ -1,0 +1,16 @@
+{
+  "name": "Dendrites Season-0 Pass — Crest",
+  "description": "Galaxy Crest is awarded to ranks 11–30 of the Dendrites Season-0 leaderboard. Crest holders showed sustained effort and impact across quests, testnets, and referrals.",
+  "image": "ipfs://bafybeiaqwl3bzoeipwr7va7q3tmqktbwpe7q7fgn4ntssssbr4qwyrskoi/prestige/101_front.jpg",
+  "animation_url": "ipfs://bafybeiaqwl3bzoeipwr7va7q3tmqktbwpe7q7fgn4ntssssbr4qwyrskoi/prestige/101.mp4",
+  "external_url": "https://waitlist.dendrites.ai",
+  "attributes": [
+    { "trait_type": "Season", "value": "Season-0" },
+    { "trait_type": "Type", "value": "Prestige" },
+    { "trait_type": "Tier", "value": "Crest" },
+    { "trait_type": "Rank Range", "value": "11–30" },
+    { "trait_type": "Prize", "value": "Gaming Headset + Recognition" },
+    { "trait_type": "Soulbound", "value": "No" },
+    { "trait_type": "Network", "value": "Base" }
+  ]
+}

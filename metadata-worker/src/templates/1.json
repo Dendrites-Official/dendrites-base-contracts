@@ -1,0 +1,14 @@
+{
+  "name": "Dendrites Season-0 Pass — Mission0",
+  "description": "The earliest proof that you showed up before Safe Commerce went mainstream. Mission-0 Scouts joined before the first presale, cleared the first quests, and helped shape Dendrites while it was still underground.",
+  "image": "ipfs://bafybeiaqwl3bzoeipwr7va7q3tmqktbwpe7q7fgn4ntssssbr4qwyrskoi/access/0_front.jpg",
+  "animation_url": "ipfs://bafybeiaqwl3bzoeipwr7va7q3tmqktbwpe7q7fgn4ntssssbr4qwyrskoi/access/0.mp4",
+  "external_url": "https://waitlist.dendrites.ai",
+  "attributes": [
+    { "trait_type": "Season", "value": "Season-0" },
+    { "trait_type": "Type", "value": "Access Pass" },
+    { "trait_type": "Tier", "value": "Mission0" },
+    { "trait_type": "Soulbound", "value": "Yes" },
+    { "trait_type": "Network", "value": "Base" }
+  ]
+}

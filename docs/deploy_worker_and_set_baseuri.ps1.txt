@@ -1,0 +1,56 @@
+Deploy Worker + Set baseURI (PowerShell)
+Date: 2025-12-16
+
+Assumptions
+- You are in Windows PowerShell 5.1
+- `cast` is installed (Foundry)
+- You already have:
+  - $env:RPC_URL_BASE_MAINNET set to a Base mainnet RPC URL
+  - $env:PK_OWNER set to the contract owner private key (0x...)  (DO NOT paste it into logs)
+
+Contract
+- 0x7236df1660a5972E0C46f7a23B716EaA84b9D629 (Base mainnet, chainId 8453)
+
+1) Deploy the Cloudflare Worker
+
+cd "f:\THUNDERBOLT\STARTS\Devils_Lab\DNDX - DOCS\git repo\dendrites-base-contracts\dendrites-base-contracts\metadata-worker"
+& npm.cmd install
+& npx.cmd wrangler login
+& npx.cmd wrangler secret put RPC_URL
+& npx.cmd wrangler deploy
+
+When deploy completes, copy the printed workers.dev URL, for example:
+  https://dendrites-season0-metadata.<your-account>.workers.dev
+
+2) Set baseURI string from your deployed Worker URL
+
+$WORKERS_URL = "https://dendrites-season0-metadata.<your-account>.workers.dev"   # paste yours
+$NEW_BASEURI = "$WORKERS_URL/season0_v2/"  # MUST end with /
+
+3) Send setBaseURI(string) transaction (uses env var key)
+
+$RPC      = $env:RPC_URL_BASE_MAINNET
+$CONTRACT = "0x7236df1660a5972E0C46f7a23B716EaA84b9D629"
+
+# Optional: quick sanity that you’re on Base mainnet
+cast chain-id --rpc-url $RPC
+
+# Send tx (does not print the private key)
+cast send $CONTRACT "setBaseURI(string)" $NEW_BASEURI --rpc-url $RPC --private-key $env:PK_OWNER
+
+4) Verify tokenURI(1) and tokenURI(7)
+
+cast call $CONTRACT "tokenURI(uint256)(string)" 1 --rpc-url $RPC
+cast call $CONTRACT "tokenURI(uint256)(string)" 7 --rpc-url $RPC
+
+Expected format:
+- https://<your-worker-domain>/season0_v2/1
+- https://<your-worker-domain>/season0_v2/7
+
+RPC rate-limit retry/backoff note
+- If you see 429 / rate-limit / timeout errors:
+  - Wait 5–15 seconds and retry the exact same command.
+  - If it persists, switch to a higher-limit RPC provider URL for $env:RPC_URL_BASE_MAINNET.
+  - As a simple manual backoff:
+      Start-Sleep -Seconds 10
+      <re-run the cast command>

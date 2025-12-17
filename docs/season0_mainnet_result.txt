@@ -1,0 +1,297 @@
+Dendrites Season-0 Pass (v2) — Base Mainnet Results
+Date: 2025-12-16
+Workspace: f:\THUNDERBOLT\STARTS\Devils_Lab\DNDX - DOCS\git repo\dendrites-base-contracts\dendrites-base-contracts
+
+IMPORTANT SECURITY NOTE
+- A previous `forge script -vvvv` trace printed the full PK value via `vm.parseUint("0x...")`.
+  Treat that deployer key as compromised: rotate it and avoid `-vvvv` with any key-parsing code.
+- Deploy script was updated to use `vm.envUint("PK_DEPLOYER")` to avoid printing the key.
+
+------------------------------------------------------------
+1) Contract code pieces (src/DendritesSeason0Pass.sol)
+
+1.1 enum Tier
+
+enum Tier {
+    Mission0,
+    Standard,
+    Genesis,
+    Council,
+    Crown,
+    Crest,
+    Tokenmark
+}
+
+1.2 tokenURI(uint256 tokenId)
+
+NOTE: This contract does NOT override tokenURI().
+It uses OpenZeppelin ERC721 default behavior:
+- tokenURI(tokenId) = string.concat(_baseURI(), tokenId.toString())
+- reverts for nonexistent tokens
+
+1.3 _baseURI() override
+
+function _baseURI() internal view override returns (string memory) {
+    return baseUri;
+}
+
+1.4 setBaseURI(...)
+
+function setBaseURI(string calldata newBaseUri) external onlyOwner {
+    baseUri = newBaseUri;
+}
+
+1.5 mintTierTo(...)
+
+function mintTierTo(address to, Tier tier) external onlyOwner returns (uint256) {
+    return _mintTier(to, tier);
+}
+
+1.6 mintManyTiersTo(...)
+
+function mintManyTiersTo(address to, Tier[] calldata tiers) external onlyOwner {
+    uint256 len = tiers.length;
+    for (uint256 i = 0; i < len; i++) {
+        _mintTier(to, tiers[i]);
+    }
+}
+
+1.7 Soulbound transfer hook
+
+function _update(
+    address to,
+    uint256 tokenId,
+    address auth
+) internal override returns (address) {
+    address from = super._update(to, tokenId, auth);
+
+    if (from != address(0) && to != address(0) && _isSoulboundTier(tokenTier[tokenId])) {
+        revert SoulboundTier();
+    }
+
+    return from;
+}
+
+Soulbound tiers: Mission0, Standard, Genesis, Council (tiers 0..3)
+Transferable tiers: Crown, Crest, Tokenmark (tiers 4..6)
+
+------------------------------------------------------------
+2) Deploy script pieces (script/deploy/DeploySeason0PassBaseMainnet.s.sol)
+
+Full run() function + env var reads:
+
+function run() external returns (DendritesSeason0Pass pass) {
+    require(block.chainid == 8453, "Wrong chainid (expected Base mainnet 8453)");
+
+    address ownerAddress = vm.envAddress("OWNER_ADDRESS");
+    address mintTarget = vm.envAddress("MINT_TARGET");
+    string memory baseUri = vm.envString("BASEURI");
+
+    bool doMint = vm.envOr("DO_MINT", false);
+    bool lockCaps = vm.envOr("LOCK_CAPS", false);
+
+    bytes memory baseUriBytes = bytes(baseUri);
+    require(baseUriBytes.length > 0 && baseUriBytes[baseUriBytes.length - 1] == 0x2f, "BASEURI must end with /");
+
+    // IMPORTANT: envUint avoids leaking the key in traces (unlike parseUint on a string).
+    uint256 pk = vm.envUint("PK_DEPLOYER");
+
+    vm.startBroadcast(pk);
+
+    pass = new DendritesSeason0Pass();
+    console2.log("DendritesSeason0Pass deployed at", address(pass));
+
+    pass.setBaseURI(baseUri);
+
+    if (doMint) {
+        DendritesSeason0Pass.Tier[] memory tiers = new DendritesSeason0Pass.Tier[](7);
+        tiers[0] = DendritesSeason0Pass.Tier.Mission0;
+        tiers[1] = DendritesSeason0Pass.Tier.Standard;
+        tiers[2] = DendritesSeason0Pass.Tier.Genesis;
+        tiers[3] = DendritesSeason0Pass.Tier.Council;
+        tiers[4] = DendritesSeason0Pass.Tier.Crown;
+        tiers[5] = DendritesSeason0Pass.Tier.Crest;
+        tiers[6] = DendritesSeason0Pass.Tier.Tokenmark;
+
+        pass.mintManyTiersTo(mintTarget, tiers);
+    }
+
+    if (lockCaps) {
+        pass.lockCaps();
+    }
+
+    pass.transferOwnership(ownerAddress);
+
+    vm.stopBroadcast();
+
+    console2.log("OWNER_ADDRESS", ownerAddress);
+    console2.log("MINT_TARGET", mintTarget);
+    console2.log("BASEURI", baseUri);
+    console2.log("DO_MINT", doMint);
+    console2.log("LOCK_CAPS", lockCaps);
+}
+
+------------------------------------------------------------
+3) Deployment / on-chain verification
+
+3.1 Inputs you used (from your logs)
+- ChainId: 8453 (Base mainnet)
+- BASEURI: ipfs://bafybeigmhhh4m6uvqsqjj5qt7bif7nvjsyl6prlg6clofljzmftuxggbsa/season0_v2/
+- OWNER_ADDRESS: 0x66a03A66C820CAca0CfCA089BF8ba2f61D0c0869
+- MINT_TARGET: 0xC9cB77cf3A98fE05c361804CEc423e5C9689d825
+- DO_MINT: true
+- LOCK_CAPS: false
+- RPC_URL_BASE_MAINNET: (redacted)
+- PK_DEPLOYER: (redacted)
+
+3.2 Contract address
+- You referenced this contract address in your checks:
+  CONTRACT=0x7236df1660a5972E0C46f7a23B716EaA84b9D629
+
+NOTE: This address appeared in dry-run output earlier; it is only a real mainnet deployment if you successfully ran `--broadcast`.
+To be certain, ensure `cast code $CONTRACT --rpc-url $RPC` returns non-empty code.
+
+3.3 Quick sanity checks (PowerShell)
+
+$CONTRACT="0x7236df1660a5972E0C46f7a23B716EaA84b9D629"
+$RPC=$env:RPC_URL_BASE_MAINNET
+
+# Must return non-empty bytecode (confirms it exists on-chain)
+cast code $CONTRACT --rpc-url $RPC
+
+# Ownership (should be OWNER_ADDRESS after broadcast)
+cast call $CONTRACT "owner()(address)" --rpc-url $RPC
+
+# Caps lock flag (should match LOCK_CAPS)
+cast call $CONTRACT "capsLocked()(bool)" --rpc-url $RPC
+
+# Mint target balance (should be 7 if DO_MINT=true and broadcast succeeded)
+cast call $CONTRACT "balanceOf(address)(uint256)" $env:MINT_TARGET --rpc-url $RPC
+
+3.4 Token-by-token audit loop (PowerShell)
+
+$CONTRACT="0x7236df1660a5972E0C46f7a23B716EaA84b9D629"
+$RPC=$env:RPC_URL_BASE_MAINNET
+
+for ($i=1; $i -le 7; $i++) {
+  $owner = cast call $CONTRACT "ownerOf(uint256)(address)" $i --rpc-url $RPC
+  $tier  = cast call $CONTRACT "tokenTier(uint256)(uint8)" $i --rpc-url $RPC
+  $uri   = cast call $CONTRACT "tokenURI(uint256)(string)" $i --rpc-url $RPC
+  echo "TokenID=$i | owner=$owner | tier=$tier | uri=$uri"
+  Start-Sleep -Milliseconds 350
+}
+
+Expected if broadcast succeeded:
+- tokenIds 1..7 exist and are owned by MINT_TARGET
+- tiers should be 0..6 (one each)
+- uri should be:
+  ipfs://.../season0_v2/1
+  ipfs://.../season0_v2/2
+  ...
+  ipfs://.../season0_v2/7
+
+------------------------------------------------------------
+4) Metadata (tier-based) + dynamic HTTP endpoint
+
+4.1 Local templates present in this repo
+
+Found 7 tier templates:
+- metadata/season0_v2/1
+- metadata/season0_v2/2
+- metadata/season0_v2/3
+- metadata/season0_v2/4
+- metadata/season0_v2/5
+- metadata/season0_v2/6
+- metadata/season0_v2/7
+
+Tier -> template mapping required by the contract’s enum order:
+- tier 0 (Mission0)  -> template 1
+- tier 1 (Standard)  -> template 2
+- tier 2 (Genesis)   -> template 3
+- tier 3 (Council)   -> template 4
+- tier 4 (Crown)     -> template 5
+- tier 5 (Crest)     -> template 6
+- tier 6 (Tokenmark) -> template 7
+
+4.2 Cloudflare Worker endpoint added
+
+Project added at: metadata-worker/
+
+HTTP API:
+- GET /season0_v2/:tokenId
+
+Behavior:
+- Calls ownerOf(tokenId); if it reverts => 404
+- Calls tokenTier(tokenId) => picks template by tier (0..6)
+- Returns the selected template JSON (verbatim)
+- Adds CORS headers
+
+Deploy (PowerShell):
+
+cd .\metadata-worker
+& npm.cmd install
+& npx.cmd wrangler login
+& npx.cmd wrangler secret put RPC_URL
+& npx.cmd wrangler deploy
+
+4.3 EXACT baseURI string to set on-chain
+
+Because this contract uses OpenZeppelin default tokenURI:
+- tokenURI(tokenId) = baseURI + tokenId
+
+Set baseURI (must end with a slash) to:
+
+https://<your-worker-domain>/season0_v2/
+
+Example (workers.dev):
+
+https://dendrites-season0-metadata.<your-account>.workers.dev/season0_v2/
+
+------------------------------------------------------------
+5) Deploy Worker + Set baseURI (copy/paste)
+
+IMPORTANT:
+- Do NOT paste private keys into files.
+- Use env vars and Wrangler secrets.
+
+5.1 Deploy the Cloudflare Worker (PowerShell 5.1)
+
+cd .\metadata-worker
+& npm.cmd install
+& npx.cmd wrangler login
+& npx.cmd wrangler secret put RPC_URL
+& npx.cmd wrangler deploy
+
+After deploy, Wrangler prints your workers.dev URL. Copy it (example):
+    https://dendrites-season0-metadata.<your-account>.workers.dev
+
+5.2 Set on-chain baseURI using the helper script
+
+Prereqs:
+- $env:RPC_URL_BASE_MAINNET is set in your PowerShell session (RPC URL)
+- $env:PK_OWNER is set in your PowerShell session (0x... private key for contract owner)
+
+Run:
+
+cd ..
+& .\scripts\set_baseuri.ps1 -WorkerUrl "https://dendrites-season0-metadata.<your-account>.workers.dev"
+
+This script:
+- Builds NEW_BASEURI = <worker>/season0_v2/
+- Sends: cast send setBaseURI(string)
+- Verifies: tokenURI(1) and tokenURI(7)
+
+5.3 Direct command alternative (no script)
+
+$RPC=$env:RPC_URL_BASE_MAINNET
+$CONTRACT="0x7236df1660a5972E0C46f7a23B716EaA84b9D629"
+$WORKERS_URL="https://dendrites-season0-metadata.<your-account>.workers.dev"  # paste yours
+$NEW_BASEURI="$WORKERS_URL/season0_v2/"
+
+cast send $CONTRACT "setBaseURI(string)" $NEW_BASEURI --rpc-url $RPC --private-key $env:PK_OWNER
+cast call $CONTRACT "tokenURI(uint256)(string)" 1 --rpc-url $RPC
+cast call $CONTRACT "tokenURI(uint256)(string)" 7 --rpc-url $RPC
+
+RPC rate-limit/backoff note:
+- If you see 429 / rate-limit / timeouts, wait 5–15s and retry.
+- If it persists, switch to a higher-limit RPC provider URL for $env:RPC_URL_BASE_MAINNET.

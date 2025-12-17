@@ -1,0 +1,16 @@
+{
+  "name": "Dendrites Season-0 Pass — Tokenmark",
+  "description": "Galaxy Tokenmark 1K is awarded to ranks 31–1000 of Season-0. It marks the broader builder club: early users, testers, and advocates who helped Dendrites reach escape velocity.",
+  "image": "ipfs://bafybeiaqwl3bzoeipwr7va7q3tmqktbwpe7q7fgn4ntssssbr4qwyrskoi/prestige/102_front.jpg",
+  "animation_url": "ipfs://bafybeiaqwl3bzoeipwr7va7q3tmqktbwpe7q7fgn4ntssssbr4qwyrskoi/prestige/102.mp4",
+  "external_url": "https://waitlist.dendrites.ai",
+  "attributes": [
+    { "trait_type": "Season", "value": "Season-0" },
+    { "trait_type": "Type", "value": "Prestige" },
+    { "trait_type": "Tier", "value": "Tokenmark" },
+    { "trait_type": "Rank Range", "value": "31–1000" },
+    { "trait_type": "Prize", "value": "Surprise Drops + Merch" },
+    { "trait_type": "Soulbound", "value": "No" },
+    { "trait_type": "Network", "value": "Base" }
+  ]
+}

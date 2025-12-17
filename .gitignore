@@ -1,0 +1,16 @@
+# Local secrets (do not commit)
+.env.local
+.env.*.local
+.secrets/
+**/.secrets/
+
+# Encrypted secret stores / key files
+*.key
+*.pem
+*.p12
+*.pfx
+secrets.json
+
+# OS / editor
+.DS_Store
+Thumbs.db

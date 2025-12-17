@@ -1,0 +1,14 @@
+{
+  "name": "Dendrites Season-0 Pass — Genesis",
+  "description": "Genesis Neuron Pass marks the earliest, most committed wallets of Season-0. Holders were among the first thousands to complete the extra steps bundle: deeper quests, more socials, and the first testnet milestone.",
+  "image": "ipfs://bafybeiaqwl3bzoeipwr7va7q3tmqktbwpe7q7fgn4ntssssbr4qwyrskoi/access/2_front.jpg",
+  "animation_url": "ipfs://bafybeiaqwl3bzoeipwr7va7q3tmqktbwpe7q7fgn4ntssssbr4qwyrskoi/access/2.mp4",
+  "external_url": "https://waitlist.dendrites.ai",
+  "attributes": [
+    { "trait_type": "Season", "value": "Season-0" },
+    { "trait_type": "Type", "value": "Access Pass" },
+    { "trait_type": "Tier", "value": "Genesis" },
+    { "trait_type": "Soulbound", "value": "Yes" },
+    { "trait_type": "Network", "value": "Base" }
+  ]
+}

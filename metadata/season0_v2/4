@@ -1,0 +1,15 @@
+{
+  "name": "Dendrites Season-0 Pass — Council",
+  "description": "A non-farmable sigil reserved for core partners, council members, and allies who helped Dendrites form its earliest Safe Commerce rails. This pass is issued manually and cannot be earned through normal quests.",
+  "image": "ipfs://bafybeiaqwl3bzoeipwr7va7q3tmqktbwpe7q7fgn4ntssssbr4qwyrskoi/access/7_front.jpg",
+  "animation_url": "ipfs://bafybeiaqwl3bzoeipwr7va7q3tmqktbwpe7q7fgn4ntssssbr4qwyrskoi/access/7.mp4",
+  "external_url": "https://waitlist.dendrites.ai",
+  "attributes": [
+    { "trait_type": "Season", "value": "Season-0" },
+    { "trait_type": "Type", "value": "Access Pass" },
+    { "trait_type": "Tier", "value": "Council" },
+    { "trait_type": "Earned", "value": "By Invite" },
+    { "trait_type": "Soulbound", "value": "Yes" },
+    { "trait_type": "Network", "value": "Base" }
+  ]
+}

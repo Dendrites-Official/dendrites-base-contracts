@@ -1,0 +1,16 @@
+{
+  "name": "Dendrites Season-0 Pass — Crown",
+  "description": "Galaxy Crown is awarded to the Top 10 contributors of Dendrites Season-0. Crown holders dominated the leaderboard, pushed Safe Commerce forward, and helped define the first wave of the network.",
+  "image": "ipfs://bafybeiaqwl3bzoeipwr7va7q3tmqktbwpe7q7fgn4ntssssbr4qwyrskoi/prestige/100_front.jpg",
+  "animation_url": "ipfs://bafybeiaqwl3bzoeipwr7va7q3tmqktbwpe7q7fgn4ntssssbr4qwyrskoi/prestige/100.mp4",
+  "external_url": "https://waitlist.dendrites.ai",
+  "attributes": [
+    { "trait_type": "Season", "value": "Season-0" },
+    { "trait_type": "Type", "value": "Prestige" },
+    { "trait_type": "Tier", "value": "Crown" },
+    { "trait_type": "Rank Range", "value": "Top 10" },
+    { "trait_type": "Prize", "value": "Console + Hall of Fame" },
+    { "trait_type": "Soulbound", "value": "No" },
+    { "trait_type": "Network", "value": "Base" }
+  ]
+}

@@ -33,7 +33,7 @@ contract DendritesPass is ERC1155, Ownable {
 	event AccessMinted(address indexed to, uint256 indexed id);
 	event PrestigeMinted(address indexed to, uint256 indexed id);
 
-	constructor(string memory baseURI_) ERC1155("") {
+	constructor(string memory baseURI_) ERC1155("") Ownable(msg.sender) {
 		_baseURI = baseURI_;
 
 		// mark access tiers as soulbound
@@ -159,16 +159,12 @@ contract DendritesPass is ERC1155, Ownable {
 	// -------- Soulbound logic --------
 
 	/// @dev Block transfers for soulbound IDs (0,1,2,7). Prestiges are tradable.
-	function _beforeTokenTransfer(
-		address operator,
+	function _update(
 		address from,
 		address to,
 		uint256[] memory ids,
-		uint256[] memory amounts,
-		bytes memory data
+		uint256[] memory amounts
 	) internal override {
-		super._beforeTokenTransfer(operator, from, to, ids, amounts, data);
-
 		bool isMint = from == address(0);
 		bool isBurn = to == address(0);
 
@@ -180,6 +176,8 @@ contract DendritesPass is ERC1155, Ownable {
 				}
 			}
 		}
+
+		super._update(from, to, ids, amounts);
 	}
 
 	// -------- Interfaces --------

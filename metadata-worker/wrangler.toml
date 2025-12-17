@@ -1,0 +1,15 @@
+name = "dendrites-season0-metadata"
+main = "src/index.ts"
+compatibility_date = "2025-12-01"
+
+[vars]
+# Base mainnet Season-0 Pass contract
+CONTRACT_ADDRESS = "0x7236df1660a5972E0C46f7a23B716EaA84b9D629"
+# If true, appends " #<tokenId>" to the template name
+APPEND_TOKEN_ID_TO_NAME = "false"
+# CORS origin (use "*" for public metadata)
+CORS_ORIGIN = "*"
+
+# IMPORTANT:
+# Set RPC_URL as a secret:
+#   wrangler secret put RPC_URL

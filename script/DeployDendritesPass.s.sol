@@ -1,29 +1,21 @@
 // SPDX-License-Identifier: MIT
-pragma solidity ^0.8.24;
+pragma solidity ^0.8.23;
 
 import "forge-std/Script.sol";
-import "../src/DendritesPass.sol";
+import "forge-std/console2.sol";
+import {DendritesPass} from "../src/DendritesPass.sol";
 
 contract DeployDendritesPass is Script {
-    // Final owner for Season-0 NFTs (NFT OPS wallet)
-    address constant OWNER = 0x66a03A66C820CAca0CfCA089BF8ba2f61D0c0869;
-
     function run() external {
-        // Example: "ipfs://placeholder/{id}.json"
-        string memory baseURI = vm.envString("DENDRITESPASS_BASE_URI");
+        uint256 pk = vm.envUint("PRIVATE_KEY_DEPLOYER");
+        vm.startBroadcast(pk);
 
-        vm.startBroadcast();
-
-        DendritesPass pass = new DendritesPass(baseURI);
-
-        // Make sure ownership is handed to NFT OPS, not the deployer
-        if (pass.owner() != OWNER) {
-            pass.transferOwnership(OWNER);
-        }
-
-        vm.stopBroadcast();
+        DendritesPass pass = new DendritesPass(
+            "ipfs://bafybeify4t2tid3qxvjqrfhb3oossc2cmbcpo3pumtfvmbuoptcqhouwzu/"
+        );
 
         console2.log("DendritesPass deployed at", address(pass));
-        console2.log("Owner set to", pass.owner());
+
+        vm.stopBroadcast();
     }
 }
